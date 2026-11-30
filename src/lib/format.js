@@ -17,6 +17,10 @@ export function fmtRange(e) {
   return `${a.getDate()} ${MONTHS[a.getMonth()]} – ${fmtDate(b)}`;
 }
 
+// Date affichée sur les cartes : la date d'origine quand elle est approximative
+// (« Mi-mars 2027 »), sinon la date mise en forme, puis l'horaire s'il est connu.
+export const fmtWhen = (e) => (e.dateLabel || fmtRange(e)) + (e.horaire ? ` · ${e.horaire}` : "");
+
 export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Recherche sans accents ni majuscules

@@ -6,6 +6,24 @@ import { useUI } from "../context/UIContext.jsx";
 import { ACTOR_KINDS, APPROACHES, PUBS, SCOPES } from "../lib/constants.js";
 import { isPast, norm } from "../lib/format.js";
 
+// Logo d'un acteur : logo_url s'il est renseigné, sinon l'icône de son site officiel,
+// sinon (ou si l'image ne charge pas) ses initiales.
+function ActorLogo({ a }) {
+  let fallback = null;
+  try { if (a.url) fallback = `https://www.google.com/s2/favicons?domain=${new URL(a.url).hostname}&sz=128`; } catch { /* url invalide */ }
+  const sources = [a.logo, fallback].filter(Boolean);
+  const [i, setI] = useState(0);
+  if (i >= sources.length) return <div className="ini">{a.ini}</div>;
+  return (
+    <div className="ini logo">
+      <img src={sources[i]} alt={`Logo ${a.name}`} loading="lazy" referrerPolicy="no-referrer"
+        onError={() => setI((n) => n + 1)}
+        // Le service d'icônes renvoie une petite image grise par défaut quand le site n'a pas d'icône
+        onLoad={(e) => { if (sources[i] === fallback && e.currentTarget.naturalWidth < 24) setI((n) => n + 1); }} />
+    </div>
+  );
+}
+
 export function Actors() {
   const { actors, events } = useData();
   const { setAgendaFilter } = useUI();
@@ -51,7 +69,7 @@ export function Actors() {
               return (
                 <article className="actor" key={a.id}>
                   <div className="actor-head">
-                    <div className="ini">{a.ini}</div>
+                    <ActorLogo a={a} />
                     <div>
                       <h3>{a.name}</h3>
                       <div className="actor-kind">{ACTOR_KINDS[a.kind] || "Association"}{a.scope !== "france" ? ` · ${SCOPES[a.scope]}` : ""}</div>
@@ -69,7 +87,7 @@ export function Actors() {
                   <div className="tags" style={{ marginBottom: 0 }}>{a.pub.map((p) => <span key={p} className="tag">{PUBS[p]}</span>)}</div>
                   <div className="actions">
                     {a.url && <a className="go" href={a.url} target="_blank" rel="noopener noreferrer">Site officiel ↗</a>}
-                    {n > 0 && <a href="#agenda" onClick={() => setAgendaFilter({ when: "up", cats: [], pub: "", q: "", org: a.key })}>{n} événement{n > 1 ? "s" : ""} à venir</a>}
+                    {n > 0 && <a href="#agenda" onClick={() => setAgendaFilter({ when: "up", cats: [], pub: "", q: "", org: a.name, actor: a.id, orgKey: a.key })}>{n} événement{n > 1 ? "s" : ""} à venir</a>}
                   </div>
                 </article>
               );

@@ -2,7 +2,7 @@
 import { useAuth } from "../context/AuthContext.jsx";
 import { useUI } from "../context/UIContext.jsx";
 import { CATS, DOMAINS, FTYPES, MSHORT, PUBS, ROLES, STATUS } from "../lib/constants.js";
-import { fmtRange, isPast, safeBold, toDate } from "../lib/format.js";
+import { fmtWhen, isPast, safeBold, toDate } from "../lib/format.js";
 
 /* ---------------- En-tête ---------------- */
 const NAV = [
@@ -89,12 +89,14 @@ export function EventCard({ e, noFav, children }) {
   const c = CATS[e.cat] || CATS.rencontre;
   const a = toDate(e.start);
   const st = STATUS[e.status] || STATUS.ok;
+  const past = isPast(e);
   const copy = async () => {
-    const txt = `${e.title}\n${fmtRange(e)} — ${e.place}\n${e.org}\n${e.desc}${e.url ? "\n" + e.url : ""}\n(via Nova)`;
+    const signup = !past && e.inscription ? `\nInscription : ${e.inscription}` : "";
+    const txt = `${e.title}\n${fmtWhen(e)} — ${e.place}\n${e.org}\n${e.desc}${signup}${e.url ? "\n" + e.url : ""}\n(via Nova)`;
     try { await navigator.clipboard.writeText(txt); toast("Infos copiées ✦"); } catch { toast("Copie impossible dans ce navigateur"); }
   };
   return (
-    <article className={`card ${isPast(e) ? "past" : ""}`}>
+    <article className={`card ${past ? "past" : ""}`}>
       {!noFav && <FavButton type="event" id={e.id} />}
       {e.status === "year"
         ? <div className="dateb year"><b>✦</b><span>{String(a.getFullYear()).slice(2)}–{String(a.getFullYear() + 1).slice(2)}</span></div>
@@ -102,9 +104,10 @@ export function EventCard({ e, noFav, children }) {
       <div className="cbody">
         <div className="cat" style={{ color: c.color }}><span className="dot" style={{ width: 7, height: 7, borderRadius: "50%", background: c.color }} />{c.label}</div>
         <h4>{e.title}</h4>
-        <div className="org">{fmtRange(e)} · {e.place}</div>
+        <div className="org">{fmtWhen(e)} · {e.place}</div>
         <div className="org">{e.org}</div>
-        <p className="desc">{e.desc}</p>
+        {e.desc && <p className="desc">{e.desc}</p>}
+        {!past && e.inscription && <p className="signup"><b>Inscription :</b> {e.inscription}</p>}
         <div className="tags">
           <span className={`status ${st[0]}`}>{st[1]}</span>
           {e.source === "partenaire" && <span className="tag partner-tag" title="Événement publié directement par l'association partenaire">✓ Publié par l'association</span>}
@@ -112,6 +115,7 @@ export function EventCard({ e, noFav, children }) {
         </div>
         <div className="actions">
           {e.url && <a className="go" href={e.url} target="_blank" rel="noopener noreferrer">Site officiel ↗</a>}
+          {!past && e.inscriptionUrl && <a className="go" href={e.inscriptionUrl} target="_blank" rel="noopener noreferrer">S'inscrire ↗</a>}
           <button onClick={copy}>Copier l'info</button>
         </div>
         {children}

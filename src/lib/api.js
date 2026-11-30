@@ -9,6 +9,9 @@ const toEvent = (r) => ({
   id: r.id, start: r.start_date, end: r.end_date || null, title: r.title, org: r.org, place: r.place,
   cat: r.cat, pub: r.pub || [], status: r.status, desc: r.description, url: r.url,
   published: r.published, submittedBy: r.submitted_by, actorId: r.actor_id || null, source: r.source || "equipe",
+  // Colonnes de la migration 06 (remplies par l'import des événements des acteurs)
+  dateLabel: r.date_label || null, horaire: r.horaire || null,
+  inscription: r.inscription || null, inscriptionUrl: r.inscription_url || null,
 });
 const toFormation = (r) => ({
   id: r.id, name: r.name, type: r.type, acces: r.acces || [], statut: r.statut, where: r.lieu,
@@ -21,6 +24,7 @@ const toActor = (r) => ({
   // Colonnes de la migration 04 (valeurs par défaut si elle n'est pas encore passée)
   kind: r.kind || "asso", scope: r.scope || "france", approaches: r.approaches || [],
   programmes: r.programmes || "", takeaway: r.takeaway || "",
+  logo: r.logo_url || null, // migration 05
 });
 const publicUrl = (path) => (path ? supabase.storage.from("videos").getPublicUrl(path).data.publicUrl : null);
 const toVideo = (r) => ({
@@ -29,8 +33,19 @@ const toVideo = (r) => ({
 });
 
 // ---------- Contenu ----------
+// L'import des acteurs ajoute plusieurs centaines d'événements : lecture par paquets
+// (Supabase ne renvoie que 1000 lignes par requête).
 export async function fetchEvents() {
-  return check(await supabase.from("events").select("*").order("start_date", { ascending: true })).map(toEvent);
+  const PAGE = 1000;
+  const all = [];
+  for (let from = 0; ; from += PAGE) {
+    const rows = check(await supabase.from("events").select("*")
+      .order("start_date", { ascending: true }).order("id", { ascending: true })
+      .range(from, from + PAGE - 1));
+    all.push(...rows);
+    if (rows.length < PAGE) break;
+  }
+  return all.map(toEvent);
 }
 // Les formations importées depuis l'Onisep se comptent en milliers : Supabase ne renvoie
 // que 1000 lignes par requête, on les lit donc par paquets.

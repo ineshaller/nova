@@ -3,7 +3,7 @@ import { EventCard } from "../components/Common.jsx";
 import { useData } from "../context/DataContext.jsx";
 import { useUI } from "../context/UIContext.jsx";
 import { CATS } from "../lib/constants.js";
-import { fmtRange, isPast, toDate, today } from "../lib/format.js";
+import { fmtWhen, isPast, toDate, today } from "../lib/format.js";
 
 const Spark = (props) => (
   <svg className="spark" viewBox="0 0 24 24" {...props}><path fill="currentColor" d="M12 0c.8 6.6 4.6 10.6 12 12-7.4 1.4-11.2 5.4-12 12-.8-6.6-4.6-10.6-12-12C7.4 10.6 11.2 6.6 12 0z" /></svg>
@@ -19,7 +19,7 @@ function NextEvent({ e }) {
     <aside className="next" aria-live="polite">
       <span className="label">✦ Prochain rendez-vous</span>
       <h3>{e.title}</h3>
-      <div className="meta">{fmtRange(e)} · {e.place}</div>
+      <div className="meta">{fmtWhen(e)} · {e.place}</div>
       <div className="countdown"><div><b>{days}</b><span>jours</span></div><div><b>{hrs}</b><span>heures</span></div></div>
       <div className="meta" style={{ marginBottom: 14 }}>{e.org}</div>
       {e.url && <a href={e.url} target="_blank" rel="noopener noreferrer">Voir le site officiel ↗</a>}

@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "formations:apercu": "node scripts/import-formations.mjs --dry-run",
     "formations:colonnes": "node scripts/import-formations.mjs --inspect",
-    "formations:import": "node --env-file=scripts/.env.import scripts/import-formations.mjs"
+    "formations:import": "node --env-file=scripts/.env.import scripts/import-formations.mjs",
+    "evenements:apercu": "node scripts/import-evenements.mjs --dry-run",
+    "evenements:import": "node --env-file=scripts/.env.import scripts/import-evenements.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

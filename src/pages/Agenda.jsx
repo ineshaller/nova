@@ -15,7 +15,8 @@ export default function Agenda() {
     if (f.when === "past" && !isPast(e)) return false;
     if (f.cats.length && !f.cats.includes(e.cat)) return false;
     if (f.pub && !e.pub.includes(f.pub) && !e.pub.includes("all")) return false;
-    if (f.org && !norm(e.org).includes(norm(f.org))) return false;
+    // Filtre par acteur (depuis la page Acteurs) : association liée, ou nom dans l'organisateur
+    if (f.org && !(f.actor && e.actorId === f.actor) && !norm(e.org).includes(norm(f.orgKey || f.org))) return false;
     return matches(f.q, [e.title, e.org, e.place, e.desc, CATS[e.cat]?.label, ...e.pub.map((p) => PUBS[p])]);
   });
   const key = (e) => (e.status === "year" ? (f.when === "past" ? -Infinity : -1) : toDate(e.start).getTime());
@@ -73,7 +74,7 @@ export default function Agenda() {
                 ))}
               </div>
               <span className="count">
-                {f.org && <button className="chip on" onClick={() => set({ org: "" })}>{f.org} ✕</button>}{" "}
+                {f.org && <button className="chip on" onClick={() => set({ org: "", actor: "", orgKey: "" })}>{f.org} ✕</button>}{" "}
                 {items.length} événement{items.length > 1 ? "s" : ""}
               </span>
             </div>
