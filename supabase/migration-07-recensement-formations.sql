@@ -14,7 +14,7 @@
 --      Parcoursup, spécialités, majeures, sources officielles…) ;
 --   4. retire les formations de l'ancien import Onisep, que le recensement remplace
 --      (elles feraient doublon), et les favoris qui pointaient vers elles.
---      Les 22 formations saisies à la main (source = 'manuel') sont conservées.
+--      Les 22 formations saisies à la main sont fusionnées ensuite par la migration 08.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

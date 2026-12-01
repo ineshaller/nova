@@ -70,7 +70,7 @@ elles restent affichées.
 ### Une seule fois : préparer la base
 1. Exécutez `supabase/migration-07-recensement-formations.sql` dans Supabase (SQL Editor → New query → Run).
    Elle ajoute les colonnes et les types, puis **supprime les formations de l'ancien import Onisep** et les
-   favoris qui pointaient vers elles. Les 22 formations saisies à la main sont conservées.
+   favoris qui pointaient vers elles.
 2. Si ce n'est pas déjà fait, copiez `scripts/.env.import.example` en `scripts/.env.import` et remplissez
    `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` (voir `docs/IMPORT-FORMATIONS.md`, section 3).
 
@@ -89,12 +89,26 @@ npm run formations:import -- --prune
 npm run formations:import -- --file=chemin/vers/programmes.json
 ```
 
+### Une seule fois, après le premier import : fusionner les fiches saisies à la main
+Exécutez `supabase/migration-08-fusion-formations-manuelles.sql` dans le SQL Editor. Les 22 anciennes fiches
+(« EPF », « Groupe INSA », « Tous les BTS »…) décrivaient une école entière et faisaient doublon avec le
+recensement. La migration :
+- pose leurs **badges roses** « Action pour les filles » sur les fiches du recensement de la même école
+  (ex. ParityLab → `epf--ingenieur_post_bac` ; l'action de Polytech Marseille → `polytech-marseille--ingenieur_post_bac`) ;
+- reporte les **favoris** des inscrites sur la fiche correspondante ;
+- supprime les 22 fiches.
+
+Elle refuse de s'exécuter tant que le recensement n'est pas importé. Toutes les formations du site ont
+ensuite la même carte.
+
+### Bon à savoir
 L'import est un *upsert* sur l'identifiant `id` du fichier, qui est stable d'une année à l'autre. Relancer
 l'import met donc les fiches à jour sans créer de doublon, et les favoris des inscrites sont conservés.
 
 ### Ce que le script ne touche jamais
-- Les formations saisies à la main (`source = 'manuel'`).
-- La colonne `mixite` (badge rose « Action pour les filles »), remplie par l'équipe.
+- La colonne `mixite` (badge rose « Action pour les filles ») : pour ajouter ou modifier un badge, éditez-la
+  directement sur la fiche du recensement (Supabase → Table Editor → `formations`). `<b>gras</b>` est autorisé.
+- Les éventuelles formations saisies à la main (`source = 'manuel'`).
 
 ### Ancien import Onisep
 Le script `scripts/import-formations.mjs` reste disponible (`npm run onisep:apercu`, `onisep:import`) mais
