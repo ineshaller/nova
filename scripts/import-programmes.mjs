@@ -85,6 +85,26 @@ const DOMAIN_RULES = {
 };
 
 // Régions : le fichier contient quelques variantes (« Île-De-France », « De Corse »…)
+// Corrections d'intitulés mal découpés dans le fichier source (séparateur perdu à la
+// lecture de l'arrêté CTI, espace manquant…). Clé = texte exact du fichier, valeur = texte
+// corrigé. Appliquées aux spécialités avant tout le reste (nom, domaines, recherche).
+// Le script signale une correction qui ne sert plus (fichier régénéré et déjà corrigé) :
+// il suffit alors de la retirer. Intitulés à vérifier dans l'arrêté (page indiquée dans
+// sources.documents_officiels de la fiche).
+const CORRECTIONS = {
+  "matériauxchimie":       "matériaux-chimie",        // ecole-nationale-superieure-d-ingenieurs-de-caen--ingenieur_entree_bac2
+  "mécaniquematériaux":    "mécanique-matériaux",     // polytech-annecy-chambery--ingenieur_post_bac
+  "mécaniqueproductique":  "mécanique-productique",   // polytech-annecy-chambery--ingenieur_post_bac
+  "chimiebiotechnologies": "chimie-biotechnologies",  // universite-de-strasbourg--ingenieur_entree_bac2
+  "Administrateur systèmes,réseaux et cybersécurité (Bac +3)":
+    "Administrateur systèmes, réseaux et cybersécurité (Bac +3)", // avama-formations, cs2i-bourgogne (titres RNCP)
+};
+const correctionsUtilisees = new Set();
+function corriger(s) {
+  if (Object.hasOwn(CORRECTIONS, s)) { correctionsUtilisees.add(s); return CORRECTIONS[s]; }
+  return s;
+}
+
 const REGIONS = [
   "Auvergne-Rhône-Alpes", "Bourgogne-Franche-Comté", "Bretagne", "Centre-Val de Loire", "Corse", "Grand Est",
   "Guadeloupe", "Guyane", "Hauts-de-France", "Île-de-France", "La Réunion", "Martinique", "Mayotte", "Normandie",
@@ -146,15 +166,15 @@ function detectDomains(p, siteType) {
 // Courte description, construite uniquement à partir des champs du fichier
 function buildDescription(p) {
   const parts = [];
-  const niveau = [p.niveau_entree_libelle && `Entrée : ${p.niveau_entree_libelle.toLowerCase()}`,
+  const niveau = [p.niveau_entree_libelle && `Entrée : ${p.niveau_entree_libelle.charAt(0).toLowerCase()}${p.niveau_entree_libelle.slice(1)}`,
     p.niveau_sortie_libelle && p.niveau_sortie_libelle !== "variable" && `diplôme ${p.niveau_sortie_libelle}`].filter(Boolean).join(", ");
   if (niveau) parts.push(`${niveau}.`);
   if (p.accreditation) parts.push(`${cap(clean(p.accreditation))}.`);
-  if (p.apprentissage_possible) parts.push("Apprentissage possible.");
   return parts.join(" ").replace(/\.\./g, ".");
 }
 
 function toFormation(p, runAt) {
+  p = { ...p, specialisations: p.specialisations.map(corriger) };
   const t = TYPES[p.type_programme];
   if (!t) throw new Error(`${p.id} : type_programme inconnu « ${p.type_programme} »`);
   if (!INSCRIPTIONS.includes(p.inscription)) throw new Error(`${p.id} : inscription inconnue « ${p.inscription} »`);
@@ -255,6 +275,9 @@ async function main() {
   log(`${rows.length} formations :`, count((r) => r.type));
   log("Inscription :", count((r) => r.inscription));
   log(`Avec lien vers la formation : ${rows.filter((r) => r.url).length} · avec fiche(s) Parcoursup : ${rows.filter((r) => r.parcoursup_fiches.length).length}`);
+  if (correctionsUtilisees.size) log(`${correctionsUtilisees.size} intitulé(s) corrigé(s) (table CORRECTIONS)`);
+  const inutiles = Object.keys(CORRECTIONS).filter((k) => !correctionsUtilisees.has(k));
+  if (inutiles.length) console.warn(`  ⚠ Correction(s) sans effet, à retirer de CORRECTIONS : ${inutiles.join(" ; ")}`);
   const noDomain = rows.filter((r) => !r.domaines.length);
   if (noDomain.length) log(`${noDomain.length} formation(s) sans domaine reconnu (affichées quand même), ex. : ${noDomain.slice(0, 3).map((r) => r.name).join(" ; ")}`);
 

@@ -141,6 +141,15 @@ nav.main a.acc .av{width:24px;height:24px;border-radius:50%;background:var(--blu
 .school .kind{padding-right:44px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
 .school h4{font-size:19px;padding-right:40px}
 .school .where{font-size:14px;color:var(--muted)}
+.school .formation{font-size:14.5px;color:var(--navy-2)}
+.school .formation-name{font-weight:600}
+.school .specs{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+.school .specs li{position:relative;padding-left:14px;font-size:14px;color:#34405F}
+.school .specs li::before{content:"·";position:absolute;left:4px;font-weight:700;color:var(--blue)}
+.school .specs li.specs-more{padding-left:0}
+.school .specs li.specs-more::before{content:none}
+.school .specs-more summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--blue);padding-left:14px}
+.school .specs-more .specs{margin-top:2px}
 .school p{margin:0;font-size:14.5px;color:#34405F}
 .mix{background:linear-gradient(135deg,#FFF0F4,#F3EEFF);border:1px solid #F3D5E0;border-radius:14px;padding:10px 12px;font-size:13.5px;color:#5B2140}
 .mix b{color:#B42346}

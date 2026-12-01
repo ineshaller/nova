@@ -128,6 +128,7 @@ export function EventCard({ e, noFav, children }) {
 // Numéro de la formation Parcoursup (g_ta_cod) lu dans le lien de la fiche
 const ficheCode = (url) => url.match(/g_ta_cod=(\d+)/)?.[1] || "";
 const ext = { target: "_blank", rel: "noopener noreferrer" };
+const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Une seule structure pour toutes les formations, toujours dans cet ordre :
 //   type · accès / nom de la formation / 🏫 établissement / 📍 lieu / pastilles d'inscription /
@@ -136,8 +137,13 @@ const ext = { target: "_blank", rel: "noopener noreferrer" };
 export function SchoolCard({ f }) {
   const m = f.majeures;
   const majeures = m?.liste?.length ? m : null;
-  // Spécialités : listées quand le titre ne les contient pas toutes
+  // Spécialités : listées sous le nom de la formation quand celui-ci ne les contient pas
+  // (« Diplôme d'ingénieur – 3 spécialités » devient « Diplôme d'ingénieur » + la liste)
   const specs = f.specs.filter((s) => !f.name.includes(s) && !s.startsWith("Titre d'ingénieur généraliste"));
+  const formation = specs.length
+    ? f.name.replace(/ – (généraliste et )?\d+ spécialités?$/, (_, g) => (g ? " généraliste" : ""))
+    : f.name;
+  const SPECS_VISIBLES = 4;
   // Le détail de l'inscription hors Parcoursup (concours, dossier…) ouvre la liste des commentaires
   const comments = [
     f.inscription === "hors_parcoursup" && f.inscriptionLabel && `Inscription : ${f.inscriptionLabel}`,
@@ -148,8 +154,25 @@ export function SchoolCard({ f }) {
     <article className="school">
       <FavButton type="formation" id={f.id} />
       <div className="kind">{[FTYPES[f.type], f.acces.map((a) => ACCES[a] || a).join(" ou ")].filter(Boolean).join(" · ")}</div>
-      <h4>{f.name}</h4>
-      {f.school && <div className="where">🏫 {f.school}</div>}
+      <h4>{f.school || f.name}</h4>
+      {f.school && (
+        <div className="formation">
+          <div className="formation-name">{formation}</div>
+          {specs.length > 0 && (
+            <ul className="specs">
+              {specs.slice(0, SPECS_VISIBLES).map((s) => <li key={s}>{capFirst(s)}</li>)}
+              {specs.length > SPECS_VISIBLES && (
+                <li className="specs-more">
+                  <details>
+                    <summary>+ {specs.length - SPECS_VISIBLES} autre{specs.length - SPECS_VISIBLES > 1 ? "s" : ""}</summary>
+                    <ul className="specs">{specs.slice(SPECS_VISIBLES).map((s) => <li key={s}>{capFirst(s)}</li>)}</ul>
+                  </details>
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+      )}
       {f.where && <div className="where">📍 {f.where}</div>}
       {(f.inscription || f.apprentissage) && (
         <div className="insc-row">
@@ -166,12 +189,6 @@ export function SchoolCard({ f }) {
       {f.dom.length > 0 && <div className="tags">{f.dom.map((k) => <span key={k} className="tag">{DOMAINS[k] || k}</span>)}</div>}
 
       <div className="school-foot">
-      {specs.length > 0 && (
-        <details className="more-info">
-          <summary>{specs.length > 1 ? `${specs.length} spécialités` : "Spécialité"}</summary>
-          <ul>{specs.map((s) => <li key={s}>{s}</li>)}</ul>
-        </details>
-      )}
       {majeures && (
         <details className="more-info">
           <summary>{majeures.statut === "aucune_majeure" ? "Parcours" : `Majeures / options (${majeures.liste.length})`}</summary>

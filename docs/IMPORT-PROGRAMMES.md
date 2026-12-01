@@ -125,3 +125,7 @@ Le script `scripts/import-formations.mjs` reste disponible (`npm run onisep:aper
 - **Quelques doublons de nom** subsistent dans le fichier (ex. `unilasalle--bachelor_ecole_ingenieurs` et
   `bachelor-unilasalle--bachelor_ecole_ingenieurs`) : ne pas les fusionner sans vérifier.
 - **Hors périmètre** : MSc, santé, commerce, sciences humaines, STAPS.
+- **Intitulés mal découpés** dans le fichier source (ex. « matériauxchimie ») : ils sont corrigés à l'import
+  par la table `CORRECTIONS` en haut de `scripts/import-programmes.mjs`. Pour en ajouter un, mettez le texte
+  exact du fichier en clé et le texte corrigé en valeur. Le script signale une correction devenue inutile
+  après une mise à jour du fichier.
