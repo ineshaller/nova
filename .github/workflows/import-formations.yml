@@ -1,14 +1,16 @@
-# Mise à jour automatique des formations depuis l'open data Onisep,
-# le 1er de chaque mois (et à la demande : onglet Actions → Run workflow).
+# Import des formations depuis l'open data Onisep (ANCIENNE SOURCE), à la demande
+# seulement : onglet Actions → Run workflow.
+#
+# La relance automatique du 1er de chaque mois est coupée : le site utilise désormais
+# le recensement data/formations/programmes.json (scripts/import-programmes.mjs,
+# voir docs/IMPORT-PROGRAMMES.md). Lancer cet import ajouterait des doublons.
 #
 # À configurer une fois dans GitHub : Settings → Secrets and variables → Actions
 #   SUPABASE_URL               l'URL du projet Supabase
 #   SUPABASE_SERVICE_ROLE_KEY  la clé service_role (jamais dans le code !)
-name: Import des formations (Onisep)
+name: Import des formations (Onisep, ancienne source)
 
 on:
-  schedule:
-    - cron: "17 4 1 * *"
   workflow_dispatch:
 
 jobs:

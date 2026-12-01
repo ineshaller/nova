@@ -1,5 +1,10 @@
 # Import des formations depuis l'open data de l'Onisep
 
+> **Ancienne source.** La page Formations est désormais remplie par le recensement des formations
+> scientifiques (`data/formations/programmes.json`) : voir [IMPORT-PROGRAMMES.md](IMPORT-PROGRAMMES.md).
+> Ne relancez pas cet import sur la base, il ajouterait des doublons. Les commandes ci-dessous s'appellent
+> maintenant `npm run onisep:apercu`, `onisep:colonnes` et `onisep:import`.
+
 La page **Formations** de Nova n'est plus remplie uniquement à la main : un script récupère la liste officielle
 des formations de l'enseignement supérieur publiée par l'**Onisep** (organisme public d'information sur
 l'orientation), garde les formations scientifiques et les enregistre dans la table `formations` de Supabase.

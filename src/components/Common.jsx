@@ -1,7 +1,7 @@
 // Petits composants réutilisés partout : en-tête, pied de page, favoris, cartes.
 import { useAuth } from "../context/AuthContext.jsx";
 import { useUI } from "../context/UIContext.jsx";
-import { CATS, DOMAINS, FTYPES, MSHORT, PUBS, ROLES, STATUS } from "../lib/constants.js";
+import { ACCES, CATS, DOMAINS, FTYPES, INSCRIPTIONS, MSHORT, PUBS, ROLES, STATUS } from "../lib/constants.js";
 import { fmtWhen, isPast, safeBold, toDate } from "../lib/format.js";
 
 /* ---------------- En-tête ---------------- */
@@ -125,22 +125,75 @@ export function EventCard({ e, noFav, children }) {
 }
 
 /* ---------------- Carte formation ---------------- */
+// Numéro de la formation Parcoursup (g_ta_cod) lu dans le lien de la fiche
+const ficheCode = (url) => url.match(/g_ta_cod=(\d+)/)?.[1] || "";
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+
 export function SchoolCard({ f }) {
+  const recensement = f.source === "recensement";
+  const m = f.majeures;
+  const hasMajeures = m && (m.liste || []).length > 0;
+  // Spécialités : listées quand le titre ne les contient pas toutes
+  const specs = f.specs.filter((s) => !f.name.includes(s) && !s.startsWith("Titre d'ingénieur généraliste"));
   return (
     <article className="school">
       <FavButton type="formation" id={f.id} />
-      <div className="kind">{[FTYPES[f.type], f.acces.map((a) => (a === "postbac" ? "Après le bac" : "Après prépa / bac+2")).join(" ou ")].filter(Boolean).join(" · ")}</div>
+      <div className="kind">{[f.typeDetail || FTYPES[f.type], f.acces.map((a) => ACCES[a] || a).join(" ou ")].filter(Boolean).join(" · ")}</div>
       <h4>{f.name}</h4>
       {f.school && <div className="where">🏫 {f.school}</div>}
       <div className="where">📍 {[f.where, f.statut].filter(Boolean).join(" · ")}</div>
+      {f.inscription && (
+        <div className="insc-row">
+          <span className={`insc insc-${f.inscription}`} title={f.inscriptionLabel || undefined}>
+            {f.inscription === "a_verifier" ? "⚠ " : ""}{INSCRIPTIONS[f.inscription] || f.inscriptionLabel}
+          </span>
+          {f.apprentissage && <span className="insc">Apprentissage possible</span>}
+        </div>
+      )}
+      {f.inscription === "hors_parcoursup" && f.inscriptionLabel && <div className="where">{f.inscriptionLabel}</div>}
       <p>{f.desc}</p>
       {f.mix && <div className="mix">♀ <span dangerouslySetInnerHTML={{ __html: safeBold(f.mix) }} /></div>}
       <div className="tags">{f.dom.map((k) => <span key={k} className="tag">{DOMAINS[k] || k}</span>)}</div>
+
+      {specs.length > 0 && (
+        <details className="more-info">
+          <summary>{specs.length > 1 ? `${specs.length} spécialités` : "Spécialité"}</summary>
+          <ul>{specs.map((s) => <li key={s}>{s}</li>)}</ul>
+        </details>
+      )}
+      {hasMajeures && (
+        <details className="more-info">
+          <summary>{m.statut === "aucune_majeure" ? "Parcours" : `Majeures / options (${m.liste.length})`}</summary>
+          {m.statut === "a_verifier" && <div className="warn">⚠ Liste partielle ou issue d'une source secondaire : à vérifier sur le site de l'école.</div>}
+          <ul>{m.liste.map((s) => <li key={s}>{s}</li>)}</ul>
+          {m.remarque && <div className="note">{m.remarque}</div>}
+        </details>
+      )}
+      {f.comments.length > 0 && (
+        <details className="more-info">
+          <summary>Commentaires</summary>
+          <ul>{f.comments.map((c) => <li key={c}>{c}</li>)}</ul>
+        </details>
+      )}
+
       <div className="actions">
-        {f.url && <a className="go" href={f.url} target="_blank" rel="noopener noreferrer">{f.url.includes("onisep") ? "Fiche Onisep ↗" : "Site officiel ↗"}</a>}
-        {f.onisepUrl && f.onisepUrl !== f.url && <a href={f.onisepUrl} target="_blank" rel="noopener noreferrer">Fiche Onisep ↗</a>}
+        {f.url && <a className="go" href={f.url} {...ext}>{f.url.includes("onisep") ? "Fiche Onisep ↗" : recensement ? "Site de la formation ↗" : "Site officiel ↗"}</a>}
+        {f.onisepUrl && f.onisepUrl !== f.url && <a href={f.onisepUrl} {...ext}>Fiche Onisep ↗</a>}
+        {f.fiches.length === 1 && <a href={f.fiches[0]} {...ext}>Fiche Parcoursup ↗</a>}
       </div>
+      {f.fiches.length > 1 && (
+        <details className="more-info">
+          <summary>{f.fiches.length} fiches Parcoursup</summary>
+          <ul className="fiches">{f.fiches.map((u) => <li key={u}><a href={u} {...ext}>Formation n° {ficheCode(u)} ↗</a></li>)}</ul>
+        </details>
+      )}
+
       {f.source === "onisep" && <div className="src">Source : Onisep (ODbL)</div>}
+      {recensement && (
+        <div className="src">
+          Sources : {[f.fiches.length && "Parcoursup 2026 (open data MESR)", ...f.docs].filter(Boolean).join(" · ") || "recensement PFE"}
+        </div>
+      )}
     </article>
   );
 }

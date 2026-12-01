@@ -35,8 +35,19 @@ export const DOMAINS = {
 };
 
 export const FTYPES = {
-  ing: "École d'ingénieurs", prepa: "Classe préparatoire", but: "BUT (IUT)",
-  licence: "Licence à l'université", bts: "BTS",
+  ing: "École d'ingénieurs", bachelor: "Bachelor d'école d'ingénieurs", prepa: "Classe préparatoire",
+  but: "BUT (IUT)", licence: "Licence & cursus universitaires", bts: "BTS",
+  autre: "Autres (DEUST, licence pro, titres RNCP…)",
+};
+
+// Moment d'entrée dans la formation (colonne formations.acces)
+export const ACCES = {
+  postbac: "Après le bac", postprepa: "Après prépa / bac+2", continue: "En formation continue",
+};
+
+// Mode d'inscription (colonne formations.inscription, remplie par le recensement)
+export const INSCRIPTIONS = {
+  parcoursup: "Sur Parcoursup", hors_parcoursup: "Hors Parcoursup", a_verifier: "Inscription à vérifier",
 };
 
 export const LEVELS = {

@@ -17,6 +17,12 @@ const toFormation = (r) => ({
   id: r.id, name: r.name, type: r.type, acces: r.acces || [], statut: r.statut, where: r.lieu,
   dom: r.domaines || [], desc: r.description, mix: r.mixite, url: r.url,
   school: r.etablissement || "", region: r.region || "", onisepUrl: r.onisep_url || null, source: r.source || "manuel",
+  // Colonnes de la migration 07 (remplies par l'import du recensement des formations)
+  regions: r.regions?.length ? r.regions : (r.region ? [r.region] : []),
+  typeDetail: r.type_detail || null, specs: r.specialisations || [], majeures: r.majeures || null,
+  inscription: r.inscription || null, inscriptionLabel: r.inscription_libelle || null,
+  apprentissage: !!r.apprentissage, comments: r.commentaires || [],
+  fiches: r.parcoursup_fiches || [], docs: r.documents_officiels || [],
 });
 const toActor = (r) => ({
   id: r.id, name: r.name, key: r.match_key, ini: r.initials, url: r.url, pub: r.pub || [], desc: r.description,
@@ -47,14 +53,14 @@ export async function fetchEvents() {
   }
   return all.map(toEvent);
 }
-// Les formations importées depuis l'Onisep se comptent en milliers : Supabase ne renvoie
-// que 1000 lignes par requête, on les lit donc par paquets.
-const FORMATION_COLS = "id,name,type,acces,statut,lieu,region,etablissement,domaines,description,mixite,url,onisep_url,source,sort";
+// Les formations importées se comptent en milliers : Supabase ne renvoie que 1000 lignes
+// par requête, on les lit donc par paquets. « * » plutôt qu'une liste de colonnes : le
+// site fonctionne ainsi avant comme après la migration 07.
 export async function fetchFormations() {
   const PAGE = 1000;
   const all = [];
   for (let from = 0; ; from += PAGE) {
-    const rows = check(await supabase.from("formations").select(FORMATION_COLS)
+    const rows = check(await supabase.from("formations").select("*")
       .order("sort", { ascending: true }).order("name", { ascending: true }).order("id", { ascending: true })
       .range(from, from + PAGE - 1));
     all.push(...rows);
