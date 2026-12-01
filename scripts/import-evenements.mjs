@@ -53,6 +53,13 @@ const FILES = {
 // détaillés. Les autres structures sont entièrement couvertes par le fichier 03.
 const SYNTHESE_STRUCTURES = ["Elles bougent"];
 
+// Événements du relevé que Nova n'affiche pas (comparés au nom, sans accents ni majuscules).
+// Les journées portes ouvertes d'écoles (Epitech, ISEP, UTBM, ESIEE, IUT…) sont écartées :
+// ce sont des rendez-vous d'orientation généraux, pas des actions pour les filles.
+const EXCLUDE_TITLES = [
+  /^journees? portes ouvertes/,
+];
+
 // Nom de la structure dans le CSV → identifiant de l'acteur dans la table « actors ».
 // Une nouvelle structure dans le relevé ? Ajoutez-la ici (l'import s'arrête sinon).
 const ACTORS = {
@@ -296,6 +303,7 @@ function toEvent(cells, idx, file, runAt, problems) {
   const org = get("org"), title = get("title"), dateText = get("date"), status = norm(get("status"));
   if (!org || !title) return null;
   if (/non trouve/.test(status)) return { skipped: "non trouvé" };
+  if (EXCLUDE_TITLES.some((re) => re.test(norm(title)))) return { excluded: true };
 
   const actorId = ACTORS[norm(org)];
   if (!actorId) { problems.unknownOrgs.add(org); return null; }
@@ -407,7 +415,7 @@ async function main() {
   const problems = { unknownOrgs: new Set(), dates: [] };
   const byId = new Map();
   const stats = {};
-  let skipped = 0, duplicates = 0, pastSkipped = 0;
+  let skipped = 0, excluded = 0, duplicates = 0, pastSkipped = 0;
   const todayIso = runAt.slice(0, 10);
 
   for (const key of ["ellesBougent", "autres", "synthese"]) {
@@ -418,6 +426,7 @@ async function main() {
       const ev = toEvent(cells, idx, file, runAt, problems);
       if (!ev) continue;
       if (ev.skipped) { skipped++; continue; }
+      if (ev.excluded) { excluded++; continue; }
       if (args["sans-passes"] && (ev.end_date || ev.start_date) < todayIso) { pastSkipped++; continue; }
       if (byId.has(ev.id)) { duplicates++; continue; }
       byId.set(ev.id, ev);
@@ -439,6 +448,7 @@ async function main() {
   const result = [...byId.values()].sort((a, b) => a.start_date.localeCompare(b.start_date) || a.title.localeCompare(b.title, "fr"));
   log(`${result.length} événements au total`
     + (skipped ? ` · ${skipped} ligne(s) de synthèse ou « non trouvé » écartée(s)` : "")
+    + (excluded ? ` · ${excluded} exclu(s) (EXCLUDE_TITLES : portes ouvertes…)` : "")
     + (duplicates ? ` · ${duplicates} doublon(s)` : "")
     + (pastSkipped ? ` · ${pastSkipped} passé(s) écarté(s)` : ""));
   Object.entries(stats).sort((a, b) => b[1] - a[1]).forEach(([o, n]) => log(`   ${String(n).padStart(4)}  ${o}`));
