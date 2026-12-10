@@ -21,10 +21,6 @@ export default function App() {
   const Page = PAGES[tab] || Home;
   return (
     <>
-      {/* TEST branche nouveau-design : bandeau à retirer */}
-      <div style={{ background: "#E2335C", color: "#fff", textAlign: "center", padding: "8px 12px", fontWeight: 600, fontSize: 14 }}>
-        🧪 Version de test (branche nouveau-design) : le vrai site n'est pas modifié
-      </div>
       <Header />
       <main>
         {error && tab === "accueil" && (
