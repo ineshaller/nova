@@ -71,7 +71,7 @@ export default function Home() {
           <div className="sec-head"><div><h2>Explorer par type</h2><p>Cinq familles d'événements. Cliquez pour filtrer l'agenda.</p></div></div>
           <div className="quick">
             {Object.entries(CATS).map(([k, c]) => (
-              <a key={k} href="#agenda" style={{ "--c": c.color }} onClick={() => setAgendaFilter({ when: "up", cats: [k], pub: "", q: "", org: "" })}>
+              <a key={k} href="#agenda" style={{ "--c": c.color, "--bg": c.bg }} onClick={() => setAgendaFilter({ when: "up", cats: [k], pub: "", q: "", org: "" })}>
                 <b>{up.filter((e) => e.cat === k).length}</b><span>{c.label}</span>
               </a>
             ))}

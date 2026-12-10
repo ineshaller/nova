@@ -45,8 +45,9 @@ export function Footer() {
 }
 
 export function PageHead({ title, children, action }) {
+  const { tab } = useUI(); // chaque page a sa teinte pastel
   return (
-    <div className="page-head"><div className="wrap">
+    <div className={`page-head ph-${tab}`}><div className="wrap">
       <div className="sec-head" style={{ margin: 0 }}><h1>{title}</h1>{action}</div>
       {children && <p>{children}</p>}
     </div></div>
@@ -101,7 +102,7 @@ export function EventCard({ e, noFav, children }) {
       {!noFav && <FavButton type="event" id={e.id} />}
       {e.status === "year"
         ? <div className="dateb year"><b>Année</b><span>{String(a.getFullYear()).slice(2)}–{String(a.getFullYear() + 1).slice(2)}</span></div>
-        : <div className="dateb"><b>{a.getDate()}</b><span>{MSHORT[a.getMonth()]}</span></div>}
+        : <div className="dateb" style={{ background: c.bg, color: c.color }}><b>{a.getDate()}</b><span>{MSHORT[a.getMonth()]}</span></div>}
       <div className="cbody">
         <div className="cat" style={{ color: c.color }}><span className="dot" style={{ width: 7, height: 7, borderRadius: "50%", background: c.color }} />{c.label}</div>
         <h4>{e.title}</h4>
