@@ -110,13 +110,13 @@ function AuthForms() {
       const r = await signUp({ email: String(fd.get("email")).trim(), password: fd.get("password"), ...readProfile(fd), actor });
       const extra = actor ? " Votre demande de compte acteur a été transmise à l'équipe Nova." : "";
       if (r.needsConfirmation) setInfo("Compte créé ! Un e-mail de confirmation vient de vous être envoyé : cliquez sur le lien pour activer votre compte, puis connectez-vous." + extra);
-      else toast("Bienvenue sur Nova ✦");
+      else toast("Bienvenue sur Nova");
     });
   };
   const onLogin = (ev) => {
     ev.preventDefault();
     const fd = new FormData(ev.currentTarget);
-    run(async () => { await signIn(String(fd.get("email")).trim(), fd.get("password")); toast("Connexion réussie ✦"); });
+    run(async () => { await signIn(String(fd.get("email")).trim(), fd.get("password")); toast("Connexion réussie"); });
   };
   const onForgot = (ev) => {
     ev.preventDefault();
@@ -130,7 +130,7 @@ function AuthForms() {
   return (
     <div className="acc-grid">
       <div className="profile-card">
-        <div className="big">✦</div><h2>Bienvenue sur Nova</h2>
+        <div className="big"><img src="./logo-n.png" alt="" /></div><h2>Bienvenue sur Nova</h2>
         <p className="meta" style={{ marginTop: 10 }}>Avec un compte, vous pouvez :</p>
         <ul style={{ color: "#E1E8FF", paddingLeft: 18, margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.7 }}>
           <li>mettre en favoris des événements, des formations et des vidéos</li>
@@ -205,7 +205,7 @@ function NewPassword() {
     ev.preventDefault();
     const fd = new FormData(ev.currentTarget);
     if (fd.get("p1") !== fd.get("p2")) return setErr("Les deux mots de passe ne correspondent pas.");
-    try { await setNewPassword(fd.get("p1")); toast("Mot de passe modifié ✦"); } catch (e) { setErr(frError(e)); }
+    try { await setNewPassword(fd.get("p1")); toast("Mot de passe modifié"); } catch (e) { setErr(frError(e)); }
   };
   return (
     <div className="panel" style={{ maxWidth: 480 }}>
@@ -260,7 +260,7 @@ function Dashboard() {
   };
   const moderate = async (e, approve) => {
     if (!approve && !(await confirm("Refuser cette proposition ?", `« ${e.title} » sera supprimée.`, "Refuser"))) return;
-    try { approve ? await api.approveEvent(e) : await api.deleteEvent(e.id); await loadEvents(); toast(approve ? "Événement publié ✦" : "Proposition refusée"); }
+    try { approve ? await api.approveEvent(e) : await api.deleteEvent(e.id); await loadEvents(); toast(approve ? "Événement publié" : "Proposition refusée"); }
     catch (er) { toast(frError(er)); }
   };
 
@@ -285,7 +285,7 @@ function Dashboard() {
   const recoF = formations.map((f) => ({ f, s: f.dom.filter((k) => ints.has(k)).length + (f.mix ? 0.5 : 0) }))
     .filter((x) => x.s >= 1).sort((a, b) => b.s - a.s).slice(0, 4).map((x) => x.f);
 
-  const tabs = [["favs", "♥ Mes favoris"], ["reco", "✦ Pour moi"], ["mine", `Mes propositions${mine.length ? ` (${mine.length})` : ""}`]];
+  const tabs = [["favs", "Mes favoris"], ["reco", "Pour moi"], ["mine", `Mes propositions${mine.length ? ` (${mine.length})` : ""}`]];
   if (partner) tabs.push(["asso", `Mon association`]);
   if (isAdmin) tabs.push(
     ["mod", `Modération${toModerate.length ? ` (${toModerate.length})` : ""}`],
@@ -298,7 +298,7 @@ function Dashboard() {
     <div className="acc-grid">
       <div>
       <aside className="profile-card">
-        <div className="big">{(profile.prenom || "✦")[0].toUpperCase()}</div>
+        <div className="big">{(profile.prenom || "N")[0].toUpperCase()}</div>
         <h2>Bonjour {profile.prenom} !</h2>
         <div className="meta">{isActor ? "Compte acteur" : LEVELS[profile.niveau]}{profile.ville ? ` · ${profile.ville}` : ""}{isAdmin ? " · Admin" : ""}</div>
         {partner && <div className="meta" style={{ marginTop: 2 }}>Partenaire : {partner.actorName}</div>}

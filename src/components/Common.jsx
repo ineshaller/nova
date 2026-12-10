@@ -23,7 +23,7 @@ export function Header() {
             <a key={id} href={`#${id}`} className={tab === id ? "active" : ""}>{label}</a>
           ))}
           <a href="#compte" className={`cta acc ${tab === "compte" ? "active" : ""}`}>
-            {profile ? (<><span className="av">{(profile.prenom || "✦")[0].toUpperCase()}</span><span>{profile.prenom || "Mon compte"}</span></>) : "Mon compte"}
+            {profile ? (<><span className="av">{(profile.prenom || "N")[0].toUpperCase()}</span><span>{profile.prenom || "Mon compte"}</span></>) : "Mon compte"}
           </a>
         </nav>
       </div>
@@ -38,7 +38,7 @@ export function Footer() {
         <img src="./logo-nova.png" alt="Nova" />
         <a href="#proposer" style={{ fontWeight: 600, textDecoration: "none" }}>Proposer un événement</a>
         <span>Événements : sites officiels des organisateurs et associations partenaires. Les dates estimées sont indicatives.
-          Formations : <a href="https://www.data.gouv.fr/datasets/ideo-actions-de-formation-initiale-univers-enseignement-superieur" target="_blank" rel="noopener noreferrer">Onisep</a>, licence ODbL.</span>
+          Formations : open data Parcoursup, arrêtés officiels et sites des écoles.</span>
       </div>
     </footer>
   );
@@ -70,7 +70,7 @@ export function FavButton({ type, id, style }) {
   const click = async (e) => {
     e.preventDefault(); e.stopPropagation();
     if (!user) {
-      if (await confirm("Gardez vos favoris ✦", "Créez votre compte Nova pour enregistrer vos événements, formations et vidéos préférés et les retrouver sur tous vos appareils.", "Créer mon compte")) go("compte");
+      if (await confirm("Gardez vos favoris", "Créez votre compte Nova pour enregistrer vos événements, formations et vidéos préférés et les retrouver sur tous vos appareils.", "Créer mon compte")) go("compte");
       return;
     }
     try { toast((await toggleFav(type, id)) ? "Ajouté aux favoris ♥" : "Retiré des favoris"); }
@@ -94,13 +94,13 @@ export function EventCard({ e, noFav, children }) {
   const copy = async () => {
     const signup = !past && e.inscription ? `\nInscription : ${e.inscription}` : "";
     const txt = `${e.title}\n${fmtWhen(e)} — ${e.place}\n${e.org}\n${e.desc}${signup}${e.url ? "\n" + e.url : ""}\n(via Nova)`;
-    try { await navigator.clipboard.writeText(txt); toast("Infos copiées ✦"); } catch { toast("Copie impossible dans ce navigateur"); }
+    try { await navigator.clipboard.writeText(txt); toast("Infos copiées"); } catch { toast("Copie impossible dans ce navigateur"); }
   };
   return (
     <article className={`card ${past ? "past" : ""}`}>
       {!noFav && <FavButton type="event" id={e.id} />}
       {e.status === "year"
-        ? <div className="dateb year"><b>✦</b><span>{String(a.getFullYear()).slice(2)}–{String(a.getFullYear() + 1).slice(2)}</span></div>
+        ? <div className="dateb year"><b>Année</b><span>{String(a.getFullYear()).slice(2)}–{String(a.getFullYear() + 1).slice(2)}</span></div>
         : <div className="dateb"><b>{a.getDate()}</b><span>{MSHORT[a.getMonth()]}</span></div>}
       <div className="cbody">
         <div className="cat" style={{ color: c.color }}><span className="dot" style={{ width: 7, height: 7, borderRadius: "50%", background: c.color }} />{c.label}</div>

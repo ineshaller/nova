@@ -113,9 +113,9 @@ export function About() {
               <p>Projet de fin d'études — équipe HTG.</p>
             </div>
             <div className="pillars">
-              <div className="pillar"><h4>✦ Recenser</h4><p>Un agenda unique, mis à jour par l'équipe et par les associations partenaires, avec le lien vers chaque source officielle.</p></div>
-              <div className="pillar"><h4>✦ Orienter</h4><p>Des écoles et formations, des filtres par public et un espace personnel avec favoris.</p></div>
-              <div className="pillar"><h4>✦ Inspirer</h4><p>Des témoignages vidéo de femmes ingénieures, étudiantes et chercheuses.</p></div>
+              <div className="pillar"><h4>Recenser</h4><p>Un agenda unique, mis à jour par l'équipe et par les associations partenaires, avec le lien vers chaque source officielle.</p></div>
+              <div className="pillar"><h4>Orienter</h4><p>Des écoles et formations, des filtres par public et un espace personnel avec favoris.</p></div>
+              <div className="pillar"><h4>Inspirer</h4><p>Des témoignages vidéo de femmes ingénieures, étudiantes et chercheuses.</p></div>
             </div>
           </div>
           <div className="sec-head" style={{ marginTop: 48 }}><div><h2>Comment l'agenda est construit</h2></div></div>

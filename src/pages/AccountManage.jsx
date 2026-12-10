@@ -51,7 +51,7 @@ export function EventsManager({ mode }) {
     await loadEvents();
     setEditing(null);
     const live = mode === "admin" ? v.publish : partner.autoPublish;
-    toast(live ? "Événement enregistré et publié ✦" : "Événement enregistré (en attente de publication)");
+    toast(live ? "Événement enregistré et publié" : "Événement enregistré (en attente de publication)");
   };
 
   const remove = async (e) => {
@@ -137,7 +137,7 @@ export function PartnersAdmin() {
   const accept = (r) => {
     const actorId = choice[r.id] ?? guessActor(r);
     if (!actorId) return toast("Choisissez l'association (ou créez sa fiche plus bas)");
-    run(() => api.adminAcceptRequest(r.id, actorId), "Partenariat accepté ✦");
+    run(() => api.adminAcceptRequest(r.id, actorId), "Partenariat accepté");
   };
   const refuse = async (r) => {
     if (!(await confirm("Refuser la demande ?", `La demande de ${r.email} pour « ${r.org_name} » sera refusée.`, "Refuser"))) return;
@@ -151,7 +151,7 @@ export function PartnersAdmin() {
     ev.preventDefault();
     const form = ev.currentTarget;
     const fd = new FormData(form);
-    run(async () => { await api.adminAddPartnerByEmail(String(fd.get("email")).trim(), fd.get("actorId")); form.reset(); }, "Accès partenaire donné ✦");
+    run(async () => { await api.adminAddPartnerByEmail(String(fd.get("email")).trim(), fd.get("actorId")); form.reset(); }, "Accès partenaire donné");
   };
   const createActor = (ev) => {
     ev.preventDefault();
@@ -162,7 +162,7 @@ export function PartnersAdmin() {
     run(async () => {
       await api.adminCreateActor({ name: String(fd.get("name")).trim(), url, desc: String(fd.get("desc") || "").trim(), pub: fd.getAll("pub") });
       form.reset();
-    }, "Fiche association créée ✦");
+    }, "Fiche association créée");
   };
 
   if (err) return <div className="err">{err}</div>;
@@ -274,7 +274,7 @@ export function MembersAdmin() {
       value ? "Donner" : "Retirer");
     if (!ok) return;
     setBusy(m.id);
-    try { await api.adminSetAdmin(m.id, value); await reload(); toast(value ? "Statut admin donné ✦" : "Statut admin retiré"); }
+    try { await api.adminSetAdmin(m.id, value); await reload(); toast(value ? "Statut admin donné" : "Statut admin retiré"); }
     catch (e) { toast(e?.message || "Erreur inconnue"); }
     finally { setBusy(null); }
   };
@@ -357,7 +357,7 @@ export function PartnerRequestPanel() {
         website, message: String(fd.get("message") || "").trim(),
       });
       setMine(await api.fetchMyPartnerRequests());
-      toast("Demande envoyée ✦");
+      toast("Demande envoyée");
     } catch (e) { setErr(migrationHint(e)); } finally { setBusy(false); }
   };
 
