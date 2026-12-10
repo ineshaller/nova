@@ -53,17 +53,22 @@ export default function Calendar() {
       <section style={{ paddingTop: 28 }}>
         <div className="wrap">
           <div className="cal-head">
-            <button onClick={() => shift(-1)} aria-label="Mois précédent">←</button>
-            <h2>{capitalize(MONTHS[m])} {y}</h2>
-            <button onClick={() => shift(1)} aria-label="Mois suivant">→</button>
-            <button onClick={() => { setMonth(new Date(t.getFullYear(), t.getMonth(), 1)); reset(); }}>Aujourd'hui</button>
+            <h2>{capitalize(MONTHS[m])} <span>{y}</span></h2>
+            <div className="cal-nav">
+              <button onClick={() => shift(-1)} aria-label="Mois précédent">‹</button>
+              <button className="today-btn" onClick={() => { setMonth(new Date(t.getFullYear(), t.getMonth(), 1)); reset(); }}>Aujourd'hui</button>
+              <button onClick={() => shift(1)} aria-label="Mois suivant">›</button>
+            </div>
+          </div>
+          <div className="cal-legend">
+            {Object.values(CATS).map((c) => <span key={c.label} style={{ "--c": c.color, "--bg": c.bg }}>{c.label}</span>)}
           </div>
 
           {longOnes.length > 0 && (
             <div className="cal-long">
               <span className="label">En cours ce mois-ci</span>
               {longOnes.map((e) => (
-                <button key={e.id} className="ev" style={{ background: CATS[e.cat]?.color }} title={e.title} onClick={(ev) => pickEvent(ev, e)}>{e.title}</button>
+                <button key={e.id} className="ev" style={{ "--c": CATS[e.cat]?.color, "--bg": CATS[e.cat]?.bg }} title={e.title} onClick={(ev) => pickEvent(ev, e)}>{e.title}</button>
               ))}
             </div>
           )}
@@ -73,7 +78,7 @@ export default function Calendar() {
             {days.map((d) => {
               const todays = on(d);
               const isSel = day && d.getTime() === day.getTime();
-              const cls = `day ${d.getMonth() !== m ? "out" : ""} ${d.getTime() === t.getTime() ? "today" : ""} ${isSel ? "sel" : ""} ${todays.length ? "has" : ""}`;
+              const cls = `day ${d.getDay() % 6 === 0 ? "we" : ""} ${d.getMonth() !== m ? "out" : ""} ${d.getTime() === t.getTime() ? "today" : ""} ${isSel ? "sel" : ""} ${todays.length ? "has" : ""}`;
               return (
                 <div key={d.toISOString()} className={cls} onClick={() => todays.length && pickDay(d)}
                   role={todays.length ? "button" : undefined} tabIndex={todays.length ? 0 : undefined}
@@ -81,7 +86,7 @@ export default function Calendar() {
                   aria-label={todays.length ? `${fmtDate(d)} : ${todays.length} événement${todays.length > 1 ? "s" : ""}` : undefined}>
                   <span className="n">{d.getDate()}</span>
                   {todays.slice(0, PER_DAY).map((e) => (
-                    <button key={e.id} className="ev" style={{ background: CATS[e.cat]?.color }} title={e.title} onClick={(ev) => pickEvent(ev, e)}>{e.title}</button>
+                    <button key={e.id} className="ev" style={{ "--c": CATS[e.cat]?.color, "--bg": CATS[e.cat]?.bg }} title={e.title} onClick={(ev) => pickEvent(ev, e)}>{e.title}</button>
                   ))}
                   {todays.length > PER_DAY && <span className="note more-day">+{todays.length - PER_DAY} autres</span>}
                 </div>

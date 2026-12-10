@@ -1,12 +1,13 @@
 // Listes de référence utilisées dans tout le site.
 // Les clés (jour, col, maths…) sont aussi celles stockées dans la base.
 
+// color : texte et pastilles ; bg : fond pastel (calendrier, dates, cartes)
 export const CATS = {
-  jour:      { label: "Journée mondiale",   color: "#1557FF" },
-  rencontre: { label: "Rencontre & atelier", color: "#0E9F9A" },
-  prix:      { label: "Prix & concours",     color: "#C2410C" },
-  emploi:    { label: "Forum emploi",        color: "#7C3AED" },
-  campagne:  { label: "Semaine nationale",   color: "#0B1E4E" },
+  jour:      { label: "Journée mondiale",    color: "#2453C9", bg: "#DDE7FF" },
+  rencontre: { label: "Rencontre & atelier", color: "#0B7A6F", bg: "#D3F2EA" },
+  prix:      { label: "Prix & concours",     color: "#B4471C", bg: "#FFE1D2" },
+  emploi:    { label: "Forum emploi",        color: "#6A41C9", bg: "#E9E0FF" },
+  campagne:  { label: "Semaine nationale",   color: "#8A5F00", bg: "#FFEFB8" },
 };
 
 export const PUBS = {

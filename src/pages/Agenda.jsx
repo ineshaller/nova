@@ -68,7 +68,7 @@ export default function Agenda() {
             <div className="row">
               <div className="chips">
                 {Object.entries(CATS).map(([k, c]) => (
-                  <button key={k} className={`chip ${f.cats.includes(k) ? "on" : ""}`} onClick={() => toggleCat(k)}>
+                  <button key={k} className={`chip cat-chip ${f.cats.includes(k) ? "on" : ""}`} style={{ "--c": c.color, "--bg": c.bg }} onClick={() => toggleCat(k)}>
                     <span className="dot" style={{ background: c.color }} />{c.label}
                   </button>
                 ))}

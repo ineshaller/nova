@@ -77,7 +77,7 @@ export default function Formations() {
             <div className="row">
               <div className="chips">
                 {Object.entries(DOMAINS).map(([k, l]) => (
-                  <button key={k} className={`chip ${doms.includes(k) ? "on" : ""}`} onClick={() => toggleDom(k)}>{l}</button>
+                  <button key={k} className={`chip d-${k} ${doms.includes(k) ? "on" : ""}`} onClick={() => toggleDom(k)}>{l}</button>
                 ))}
               </div>
               <label className="toggle"><input type="checkbox" checked={mix} onChange={(e) => setMix(e.target.checked)} /> ♀ Action pour les filles</label>

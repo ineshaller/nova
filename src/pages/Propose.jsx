@@ -27,7 +27,7 @@ export default function Propose() {
         title: fd.title.trim(), start: fd.start, end: fd.end, org: fd.org.trim(), place: fd.place.trim(),
         cat: fd.cat, pub: fd.pub, url: fd.url.trim(), desc: fd.desc.trim(),
       });
-      form.reset(); setDone(true); toast("Proposition envoyée ✦"); loadEvents();
+      form.reset(); setDone(true); toast("Proposition envoyée"); loadEvents();
     } catch (e) {
       setErr("L'envoi a échoué : " + (e.message || "erreur inconnue"));
     } finally { setBusy(false); }

@@ -46,7 +46,7 @@ function UploadForm({ onDone }) {
         title: String(fd.get("title")).trim(), person: String(fd.get("person")).trim(), role: fd.get("role"),
         domain: fd.get("domain"), org: String(fd.get("org") || "").trim(), desc: String(fd.get("desc") || "").trim(), link,
       }, hasFile ? file : null, poster && poster.size > 0 ? poster : null, setProgress);
-      form.reset(); toast("Vidéo publiée ✦"); onDone();
+      form.reset(); toast("Vidéo publiée"); onDone();
     } catch (e) {
       setErr("La publication a échoué : " + (e.message || "erreur inconnue"));
     } finally { setBusy(false); setProgress(null); }
