@@ -39,7 +39,7 @@ function ProfileFields({ p = {}, actor = false, withNom = true }) {
       <label>{actor ? "Domaines de votre structure" : "Ce qui m'intéresse"}
         <div className="checks">
           {Object.entries(DOMAINS).map(([k, l]) => (
-            <label key={k}><input type="checkbox" name="interets" value={k} defaultChecked={ints.has(k)} /> {l}</label>
+            <label key={k} className={`d-${k}`}><input type="checkbox" name="interets" value={k} defaultChecked={ints.has(k)} /> {l}</label>
           ))}
         </div>
       </label>
@@ -303,7 +303,7 @@ function Dashboard() {
         <div className="meta">{isActor ? "Compte acteur" : LEVELS[profile.niveau]}{profile.ville ? ` · ${profile.ville}` : ""}{isAdmin ? " · Admin" : ""}</div>
         {partner && <div className="meta" style={{ marginTop: 2 }}>Partenaire : {partner.actorName}</div>}
         <div className="meta" style={{ marginTop: 2 }}>{user.email}</div>
-        <div className="tags" style={{ marginTop: 14 }}>{(profile.interets || []).map((k) => DOMAINS[k] && <span key={k} className="tag">{DOMAINS[k]}</span>)}</div>
+        <div className="tags" style={{ marginTop: 14 }}>{(profile.interets || []).map((k) => DOMAINS[k] && <span key={k} className={`tag d-${k}`}>{DOMAINS[k]}</span>)}</div>
         <div className="meta" style={{ marginTop: 6 }}>{nFav} favori{nFav > 1 ? "s" : ""}</div>
       </aside>
       <div className="acc-actions">

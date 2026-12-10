@@ -188,7 +188,7 @@ export function SchoolCard({ f }) {
       )}
       {f.desc && <p>{f.desc}</p>}
       {f.mix && <div className="mix">♀ <span dangerouslySetInnerHTML={{ __html: safeBold(f.mix) }} /></div>}
-      {f.dom.length > 0 && <div className="tags">{f.dom.map((k) => <span key={k} className="tag">{DOMAINS[k] || k}</span>)}</div>}
+      {f.dom.length > 0 && <div className="tags">{f.dom.map((k) => <span key={k} className={`tag d-${k}`}>{DOMAINS[k] || k}</span>)}</div>}
 
       <div className="school-foot">
       {majeures && (
