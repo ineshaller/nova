@@ -38,7 +38,7 @@ export default function Propose() {
     <section>
       <div className="wrap propose">
         <div>
-          <h2 style={{ fontSize: 34 }}>Proposer un événement</h2>
+          <h1 style={{ fontSize: 34 }}>Proposer un événement</h1>
           <p style={{ color: "var(--muted)" }}>Vous organisez ou connaissez un événement autour des femmes en sciences&nbsp;? Envoyez-le : l'équipe Nova le vérifie, puis il apparaît dans l'agenda.</p>
           <p className="note">Vous retrouvez vos propositions et leur statut dans « Mon compte ».</p>
         </div>
