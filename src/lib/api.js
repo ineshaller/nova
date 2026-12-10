@@ -153,6 +153,13 @@ export async function adminAddPartnerByEmail(email, actorId) {
 export async function adminRemovePartner(userId) {
   check(await supabase.from("partner_members").delete().eq("user_id", userId));
 }
+// Membres : e-mail masqué par la base (migration 11)
+export async function adminListMembers() {
+  return check(await supabase.rpc("admin_list_members"));
+}
+export async function adminSetAdmin(userId, value) {
+  check(await supabase.rpc("admin_set_admin", { p_user: userId, p_value: value }));
+}
 export async function adminSetAutoPublish(actorId, value) {
   check(await supabase.from("actors").update({ auto_publish: value }).eq("id", actorId));
 }
@@ -247,6 +254,7 @@ export async function fetchProfile(userId) {
 }
 export async function updateProfile(userId, f) {
   const row = { prenom: f.prenom, niveau: f.niveau, interets: f.interets, ville: f.ville, updated_at: new Date().toISOString() };
+  if (f.nom !== undefined) row.nom = f.nom; // colonne ajoutée par la migration 11
   return check(await supabase.from("profiles").update(row).eq("id", userId).select().single());
 }
 export async function deleteMyAccount() {

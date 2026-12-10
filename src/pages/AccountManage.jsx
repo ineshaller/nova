@@ -1,6 +1,7 @@
 // Gestion du contenu depuis « Mon compte » :
 //  - EventsManager     : ajout / modification / suppression d'événements (équipe Nova ou association partenaire)
 //  - PartnersAdmin     : demandes de partenariat, comptes partenaires, fiches associations (admins)
+//  - MembersAdmin      : liste des membres (e-mail masqué) et statut admin (admins)
 //  - PartnerRequestPanel : formulaire « Vous êtes une association ? » (page Proposer, si activé)
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EventCard, SearchBox } from "../components/Common.jsx";
@@ -236,6 +237,88 @@ export function PartnersAdmin() {
           <button className="btn primary" type="submit" style={{ justifySelf: "start" }}>Créer la fiche</button>
         </form>
       </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   Membres : liste des comptes et statut admin (admins)
+   ===================================================================== */
+export function MembersAdmin() {
+  const { user } = useAuth();
+  const { confirm, toast } = useUI();
+  const [members, setMembers] = useState(null);
+  const [err, setErr] = useState("");
+  const [q, setQ] = useState("");
+  const [onlyAdmins, setOnlyAdmins] = useState(false);
+  const [busy, setBusy] = useState(null); // id du membre en cours de modification
+
+  const reload = useCallback(async () => {
+    try { setMembers(await api.adminListMembers()); setErr(""); }
+    catch (e) {
+      setErr(/function|schema cache/i.test(e?.message || "")
+        ? "La base n'est pas à jour : exécutez supabase/migration-11-membres-admin.sql dans Supabase (SQL Editor)."
+        : e?.message || "Erreur inconnue");
+    }
+  }, []);
+  useEffect(() => { reload(); }, [reload]);
+
+  const fullName = (m) => [m.prenom, m.nom].filter(Boolean).join(" ") || "(sans nom)";
+  const toggle = async (m) => {
+    const value = !m.is_admin;
+    const ok = await confirm(
+      value ? "Donner le statut admin ?" : "Retirer le statut admin ?",
+      value
+        ? `${fullName(m)} pourra modérer les propositions, gérer les événements, les partenaires, les vidéos et les membres.`
+        : `${fullName(m)} n'aura plus accès aux outils d'administration.`,
+      value ? "Donner" : "Retirer");
+    if (!ok) return;
+    setBusy(m.id);
+    try { await api.adminSetAdmin(m.id, value); await reload(); toast(value ? "Statut admin donné ✦" : "Statut admin retiré"); }
+    catch (e) { toast(e?.message || "Erreur inconnue"); }
+    finally { setBusy(null); }
+  };
+
+  if (err) return <div className="err">{err}</div>;
+  if (!members) return <div className="loading">Chargement…</div>;
+
+  const list = members
+    .filter((m) => !onlyAdmins || m.is_admin)
+    .filter((m) => matches(q, [m.prenom, m.nom, m.email_masque]));
+  const nAdmins = members.filter((m) => m.is_admin).length;
+
+  return (
+    <div className="manage">
+      <div className="manage-bar">
+        <SearchBox value={q} onChange={setQ} placeholder="Rechercher un prénom, un nom…" label="Rechercher un membre" />
+        <label className="toggle"><input type="checkbox" checked={onlyAdmins} onChange={(e) => setOnlyAdmins(e.target.checked)} /> Admins seulement</label>
+      </div>
+      <p className="note" style={{ marginTop: 0 }}>{members.length} membre{members.length > 1 ? "s" : ""}, dont {nAdmins} admin{nAdmins > 1 ? "s" : ""}. Les adresses e-mail sont volontairement masquées.</p>
+      {list.length ? (
+        <div className="members-table">
+          <table>
+            <thead><tr><th>Prénom et nom</th><th>E-mail</th><th>Inscription</th><th>Admin</th></tr></thead>
+            <tbody>
+              {list.map((m) => {
+                const me = m.id === user.id;
+                return (
+                  <tr key={m.id}>
+                    <td><b>{fullName(m)}</b>{me && <span className="note"> (vous)</span>}{m.account_type === "acteur" && <span className="pill-mini">acteur</span>}</td>
+                    <td className="mono">{m.email_masque}</td>
+                    <td>{fmtDate(new Date(m.created_at))}</td>
+                    <td>
+                      <label className="toggle" title={me ? "Vous ne pouvez pas vous retirer vous-même le statut admin" : undefined}>
+                        <input type="checkbox" checked={m.is_admin} disabled={me || busy === m.id} onChange={() => toggle(m)} />
+                        {m.is_admin ? "Admin" : "Membre"}
+                      </label>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : <p className="note">Aucun membre ne correspond.</p>}
     </div>
   );
 }

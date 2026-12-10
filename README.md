@@ -96,6 +96,7 @@ Dans **SQL Editor → New query**, exécutez les fichiers du dossier `supabase/`
 7. `migration-06-import-evenements.sql`
 8. `migration-07-recensement-formations.sql`
 9. `migration-10-email-profils.sql`
+10. `migration-11-membres-admin.sql`
 
 La migration 08 vient après l'import des formations (étape 6). La migration 09 est réservée à l'offre Pro
 (voir [docs/VIDEOS.md](docs/VIDEOS.md)).
@@ -139,14 +140,16 @@ Exécutez `supabase/migration-08-fusion-formations-manuelles.sql` dans le SQL Ed
 
 ### 7. Devenir administratrice
 
-Créez un compte depuis le site, puis exécutez dans le SQL Editor :
+Créez un compte depuis le site, puis demandez à une personne déjà admin de vous nommer : dans
+« Mon compte » → onglet **Membres**, elle retrouve votre nom et active l'interrupteur **Admin**.
+Pas besoin de passer par Supabase ni d'écrire de requête SQL.
 
-```sql
-update public.profiles set is_admin = true where email = 'votre@email.fr';
-```
+Reconnectez-vous : les onglets **Modération**, **Événements**, **Partenaires** et **Membres** apparaissent
+dans « Mon compte ».
 
-Reconnectez-vous : les onglets **Modération**, **Événements** et **Partenaires** apparaissent dans
-« Mon compte ».
+> Seule exception : sur une base toute neuve, où personne n'est encore admin, la toute première admin est
+> nommée une fois dans le SQL Editor de Supabase :
+> `update public.profiles set is_admin = true where email = 'votre@email.fr';`
 
 ## Commandes
 

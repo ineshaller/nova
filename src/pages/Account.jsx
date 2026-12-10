@@ -6,7 +6,7 @@ import { useUI } from "../context/UIContext.jsx";
 import * as api from "../lib/api.js";
 import { DOMAINS, LEVELS } from "../lib/constants.js";
 import { isPast, toDate } from "../lib/format.js";
-import { EventsManager, PartnersAdmin } from "./AccountManage.jsx";
+import { EventsManager, MembersAdmin, PartnersAdmin } from "./AccountManage.jsx";
 
 // Messages d'erreur Supabase traduits en français
 function frError(e) {
@@ -21,14 +21,16 @@ function frError(e) {
 }
 
 /* ---------- Champs de profil (inscription et modification) ---------- */
-function ProfileFields({ p = {}, actor = false }) {
+// withNom : le champ « nom » n'existe en base qu'après la migration 11
+function ProfileFields({ p = {}, actor = false, withNom = true }) {
   const ints = new Set(p.interets || []);
   return (
     <>
       <div className="two">
         <label>{actor ? "Votre prénom" : "Prénom ou pseudo"}<input name="prenom" required maxLength={40} defaultValue={p.prenom || ""} placeholder="Ex. : Léa" /></label>
-        <label>Ville (facultatif)<input name="ville" maxLength={60} defaultValue={p.ville || ""} placeholder="Pour repérer les événements près de chez vous" /></label>
+        {withNom && <label>Nom (facultatif)<input name="nom" maxLength={60} defaultValue={p.nom || ""} autoComplete="family-name" /></label>}
       </div>
+      <label>Ville (facultatif)<input name="ville" maxLength={60} defaultValue={p.ville || ""} placeholder="Pour repérer les événements près de chez vous" /></label>
       {actor ? <input type="hidden" name="niveau" value="pro" /> : (
         <label>Je suis…
           <select name="niveau" defaultValue={p.niveau || "lyc"}>{Object.entries(LEVELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -46,6 +48,7 @@ function ProfileFields({ p = {}, actor = false }) {
 }
 const readProfile = (fd) => ({
   prenom: String(fd.get("prenom") || "").trim().slice(0, 40),
+  nom: fd.has("nom") ? String(fd.get("nom") || "").trim().slice(0, 60) : undefined,
   ville: String(fd.get("ville") || "").trim().slice(0, 60),
   niveau: fd.get("niveau"),
   interets: fd.getAll("interets"),
@@ -265,7 +268,7 @@ function Dashboard() {
     <div className="panel">
       <h2 style={{ fontSize: 24, marginBottom: 16 }}>Modifier mon profil</h2>
       <form className="f" onSubmit={onSave} style={{ maxWidth: 720 }}>
-        <ProfileFields p={profile} actor={isActor} />
+        <ProfileFields p={profile} actor={isActor} withNom={"nom" in profile} />
         {err && <div className="err">{err}</div>}
         <div className="row" style={{ justifyContent: "flex-start" }}>
           <button className="btn primary" type="submit">Enregistrer</button>
@@ -288,6 +291,7 @@ function Dashboard() {
     ["mod", `Modération${toModerate.length ? ` (${toModerate.length})` : ""}`],
     ["events", "Événements"],
     ["partners", "Partenaires"],
+    ["members", "Membres"],
   );
 
   return (
@@ -357,6 +361,7 @@ function Dashboard() {
         {sub === "asso" && partner && <EventsManager mode="partner" />}
         {sub === "events" && isAdmin && <EventsManager mode="admin" />}
         {sub === "partners" && isAdmin && <PartnersAdmin />}
+        {sub === "members" && isAdmin && <MembersAdmin />}
       </div>
     </div>
   );
