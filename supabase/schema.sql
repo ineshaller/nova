@@ -192,7 +192,8 @@ drop policy if exists "vidéos : admin" on public.videos;
 create policy "vidéos : admin" on public.videos for all
   using (public.is_admin()) with check (public.is_admin());
 
--- Bucket de stockage public (lecture pour tous), 50 Mo max par fichier
+-- Bucket de stockage public (lecture pour tous), 50 Mo max par fichier (plafond de l'offre gratuite ;
+-- pour aller jusqu'à 1 Go avec l'offre Pro : migration-09-videos-1go.sql et docs/VIDEOS.md)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('videos', 'videos', true, 52428800,
         array['video/mp4','video/webm','video/quicktime','image/jpeg','image/png','image/webp'])

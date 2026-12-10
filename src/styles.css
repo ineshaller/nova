@@ -180,6 +180,8 @@ nav.main a.acc .av{width:24px;height:24px;border-radius:50%;background:var(--blu
 .upload{margin-top:28px}
 .progress{height:6px;border-radius:6px;background:var(--line);overflow:hidden;display:none}
 .progress i{display:block;height:100%;width:40%;background:var(--blue);animation:slide 1.2s infinite ease-in-out}
+.progress.determinate i{animation:none;transition:width .3s ease}
+.upload-progress{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 
 /* Hero */

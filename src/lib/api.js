@@ -167,14 +167,67 @@ export async function adminCreateActor(f) {
 }
 
 // ---------- Vidéos (admin) ----------
-export async function addVideo(userId, f, file, poster) {
+// Les vidéos (jusqu'à 1 Go) passent par l'envoi « résumable » de Supabase (protocole TUS) :
+// le fichier part en morceaux de 6 Mo, la progression est suivie, et une coupure réseau
+// ne fait pas tout recommencer. L'envoi simple n'est fiable que pour les petits fichiers
+// (images d'aperçu).
+const storagePath = (blob) => {
+  const ext = (blob.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return `${crypto.randomUUID()}.${ext}`;
+};
+
+async function uploadResumable(bucket, path, file, onProgress) {
+  const { Upload } = await import("tus-js-client"); // chargé seulement quand une admin envoie une vidéo
+  const endpoint = `${import.meta.env.VITE_SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/upload/resumable`;
+  const apikey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
+  let finalPath = path;
+  await new Promise((resolve, reject) => {
+    const upload = new Upload(file, {
+      endpoint,
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      chunkSize: 6 * 1024 * 1024, // imposé par Supabase : exactement 6 Mo
+      uploadDataDuringCreation: true,
+      removeFingerprintOnSuccess: true,
+      headers: { apikey, "x-upsert": "false" },
+      metadata: { bucketName: bucket, objectName: path, contentType: file.type || "video/mp4", cacheControl: "3600" },
+      // Un envoi de 1 Go peut durer plus longtemps que la validité du jeton de connexion (1 h) :
+      // on relit la session avant chaque morceau, Supabase la renouvelle au besoin.
+      onBeforeRequest: async (req) => {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) req.setHeader("authorization", `Bearer ${data.session.access_token}`);
+      },
+      onProgress: (sent, total) => onProgress?.(total ? sent / total : 0),
+      onSuccess: resolve,
+      onError: (e) => {
+        const body = e.originalResponse?.getBody?.() || "";
+        const status = e.originalResponse?.getStatus?.();
+        if (status === 413 || /maximum allowed size|exceeded|too large/i.test(body)) {
+          reject(new Error("fichier trop lourd pour la configuration Supabase (voir docs/VIDEOS.md)."));
+        } else reject(new Error(body || e.message));
+      },
+    });
+    // Reprend un envoi interrompu du même fichier (page rechargée, coupure réseau).
+    // Le fichier garde alors le nom choisi lors du premier essai.
+    upload.findPreviousUploads().then((previous) => {
+      const prev = previous.find((p) => p.metadata?.bucketName === bucket && p.metadata?.objectName);
+      if (prev) {
+        finalPath = prev.metadata.objectName;
+        upload.options.metadata = { ...upload.options.metadata, objectName: finalPath };
+        upload.resumeFromPreviousUpload(prev);
+      }
+      upload.start();
+    }, reject);
+  });
+  return finalPath;
+}
+
+export async function addVideo(userId, f, file, poster, onProgress) {
   const up = async (blob) => {
-    const ext = (blob.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${crypto.randomUUID()}.${ext}`;
+    const path = storagePath(blob);
     check(await supabase.storage.from("videos").upload(path, blob, { contentType: blob.type, upsert: false }));
     return path;
   };
-  const file_path = file ? await up(file) : null;
+  const file_path = file ? await uploadResumable("videos", storagePath(file), file, onProgress) : null;
   const poster_path = poster ? await up(poster) : null;
   const row = {
     title: f.title, person: f.person, role: f.role, domain: f.domain || null, org: f.org || "",

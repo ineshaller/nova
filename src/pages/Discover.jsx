@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHead, VideoCard } from "../components/Common.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useData } from "../context/DataContext.jsx";
@@ -6,13 +6,28 @@ import { useUI } from "../context/UIContext.jsx";
 import * as api from "../lib/api.js";
 import { DOMAINS, ROLES } from "../lib/constants.js";
 
-const MAX_MB = 50; // limite définie dans schema.sql (bucket "videos")
+// Taille maximale d'un fichier vidéo. Offre gratuite de Supabase : 50 Mo, sans dépassement possible.
+// Avec l'offre Pro, mettez VITE_VIDEO_MAX_MB=1024 dans les variables d'environnement (Vercel et .env)
+// après avoir suivi docs/VIDEOS.md.
+const MAX_MB = Number(import.meta.env.VITE_VIDEO_MAX_MB) || 50;
+const MAX_LABEL = MAX_MB >= 1024 ? `${MAX_MB / 1024} Go` : `${MAX_MB} Mo`;
+const fmtMo = (bytes) => (bytes / 1024 / 1024).toLocaleString("fr-FR", { maximumFractionDigits: 0 });
 
 function UploadForm({ onDone }) {
   const { user } = useAuth();
   const { toast } = useUI();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [progress, setProgress] = useState(null); // 0 → 1 pendant l'envoi du fichier vidéo
+  const [size, setSize] = useState(0);
+
+  // Prévient avant de quitter la page pendant un envoi
+  useEffect(() => {
+    if (!busy) return;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [busy]);
 
   const submit = async (ev) => {
     ev.preventDefault();
@@ -22,23 +37,25 @@ function UploadForm({ onDone }) {
     const hasFile = file && file.size > 0;
     setErr("");
     if (!hasFile && !/^https?:\/\//.test(link)) return setErr("Ajoutez un fichier vidéo ou un lien qui commence par https://");
-    if (hasFile && file.size > MAX_MB * 1024 * 1024) return setErr(`Le fichier dépasse ${MAX_MB} Mo. Compressez la vidéo ou utilisez un lien YouTube / Vimeo.`);
+    if (hasFile && file.size > MAX_MB * 1024 * 1024) return setErr(`Le fichier fait ${fmtMo(file.size)} Mo : la limite est de ${MAX_LABEL}. Compressez la vidéo ou utilisez un lien YouTube / Vimeo.`);
     setBusy(true);
+    setSize(hasFile ? file.size : 0);
+    setProgress(hasFile ? 0 : null);
     try {
       await api.addVideo(user.id, {
         title: String(fd.get("title")).trim(), person: String(fd.get("person")).trim(), role: fd.get("role"),
         domain: fd.get("domain"), org: String(fd.get("org") || "").trim(), desc: String(fd.get("desc") || "").trim(), link,
-      }, hasFile ? file : null, poster && poster.size > 0 ? poster : null);
+      }, hasFile ? file : null, poster && poster.size > 0 ? poster : null, setProgress);
       form.reset(); toast("Vidéo publiée ✦"); onDone();
     } catch (e) {
       setErr("La publication a échoué : " + (e.message || "erreur inconnue"));
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setProgress(null); }
   };
 
   return (
     <div className="upload panel">
       <h2 style={{ fontSize: 24, marginBottom: 6 }}>Ajouter une vidéo <span className="tag" style={{ verticalAlign: "middle" }}>Admin</span></h2>
-      <p className="note" style={{ margin: "0 0 16px" }}>Visible uniquement par les comptes administrateurs. Fichier vidéo (MP4 conseillé, {MAX_MB} Mo maximum) ou lien YouTube / Vimeo.</p>
+      <p className="note" style={{ margin: "0 0 16px" }}>Visible uniquement par les comptes administrateurs. Fichier vidéo (MP4 conseillé, {MAX_LABEL} maximum) ou lien YouTube / Vimeo (vidéo « non répertoriée » possible) pour les vidéos plus lourdes. Pendant l'envoi d'un fichier, gardez la page ouverte pendant l'envoi : en cas de coupure, renvoyez le même fichier, l'envoi reprend où il s'était arrêté.</p>
       <form className="f" onSubmit={submit} style={{ background: "none", border: 0, padding: 0 }}>
         <div className="two">
           <label>Titre de la vidéo<input name="title" required maxLength={120} placeholder="Ex. : Mon quotidien d'ingénieure en aéronautique" /></label>
@@ -55,9 +72,19 @@ function UploadForm({ onDone }) {
           <label>… ou lien externe<input name="link" type="url" placeholder="https://www.youtube.com/…" /></label>
         </div>
         <label>Image d'aperçu (facultatif)<input name="poster" type="file" accept="image/*" /></label>
-        {busy && <div className="progress" style={{ display: "block" }}><i /></div>}
+        {busy && progress === null && <div className="progress" style={{ display: "block" }}><i /></div>}
+        {busy && progress !== null && (
+          <div className="upload-progress" role="status" aria-live="polite">
+            <div className="progress determinate" style={{ display: "block" }}><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+            <span>
+              {progress < 1
+                ? `Envoi de la vidéo : ${Math.floor(progress * 100)} % (${fmtMo(size * progress)} / ${fmtMo(size)} Mo). Ne fermez pas la page.`
+                : "Vidéo envoyée, enregistrement…"}
+            </span>
+          </div>
+        )}
         {err && <div className="err">{err}</div>}
-        <button className="btn primary" type="submit" disabled={busy} style={{ justifySelf: "start" }}>{busy ? "Envoi…" : "Publier la vidéo"}</button>
+        <button className="btn primary" type="submit" disabled={busy} style={{ justifySelf: "start" }}>{busy ? (progress !== null && progress < 1 ? `Envoi… ${Math.floor(progress * 100)} %` : "Envoi…") : "Publier la vidéo"}</button>
       </form>
     </div>
   );
