@@ -1,4 +1,5 @@
 // Petits composants réutilisés partout : en-tête, pied de page, favoris, cartes.
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useUI } from "../context/UIContext.jsx";
 import { ACCES, CATS, DOMAINS, FTYPES, INSCRIPTIONS, MSHORT, PUBS, ROLES, STATUS } from "../lib/constants.js";
@@ -223,11 +224,20 @@ export function SchoolCard({ f }) {
 }
 
 /* ---------------- Carte vidéo ---------------- */
+// Le lecteur prend le format réel de la vidéo (portrait, paysage, carré), lu dans ses
+// métadonnées : une vidéo n'est jamais recadrée. 16:9 en attendant le chargement.
 export function VideoCard({ v, onDelete }) {
+  const [ratio, setRatio] = useState(null);
+  const onMeta = (e) => {
+    const { videoWidth: w, videoHeight: h } = e.currentTarget;
+    if (w && h) setRatio(w / h);
+  };
   return (
     <article className="vcard">
       {v.file
-        ? <video controls preload="metadata" playsInline poster={v.poster || undefined} src={v.file} />
+        ? <video controls preload="metadata" playsInline poster={v.poster || undefined} src={v.file}
+            onLoadedMetadata={onMeta} className={ratio && ratio < 1 ? "portrait" : undefined}
+            style={ratio ? { aspectRatio: String(ratio) } : undefined} />
         : <a className="linkthumb" href={v.link} target="_blank" rel="noopener noreferrer"><span className="play">▶</span>Regarder la vidéo ↗</a>}
       <div className="vb">
         <div className="role">{ROLES[v.role] || "Témoignage"}{v.domain && DOMAINS[v.domain] ? ` · ${DOMAINS[v.domain]}` : ""}</div>
