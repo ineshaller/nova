@@ -315,7 +315,7 @@ select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:in
 
 /* Form */
 .propose{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
-form.f{background:var(--sky-2);border:1px solid var(--line);border-radius:24px;padding:26px;display:grid;gap:14px}
+form.f{background:var(--sky-2);border:1px solid var(--line);border-radius:24px;padding:26px;display:grid;gap:14px;align-content:start}
 .f label{font-size:13px;font-weight:600;color:var(--navy-2);display:grid;gap:6px}
 .f input,.f textarea,.f select{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink);width:100%}
 .f textarea{min-height:90px;resize:vertical}
@@ -341,11 +341,11 @@ footer img{height:28px}
   nav.main a{white-space:nowrap;font-size:14px;padding:7px 12px}
   .quick{grid-template-columns:repeat(2,1fr)}
   .cal .day{min-height:74px;padding:4px}
-  .ev{font-size:0;padding:0;height:6px;border-radius:3px;border-left:0;background:var(--c)}
+  .cal .day .ev{font-size:0;padding:0;height:8px;border-radius:4px;border-left:3px solid var(--c);background:var(--bg)}
   .cal{gap:3px;padding:4px;border-radius:14px}
   .cal .day{border-radius:8px}
   .cal .day.today .n::after{content:none}
-  .cal-long .ev{font-size:11px;padding:3px 6px;height:auto;max-width:100%}
+  .cal-long .ev{font-size:12px;padding:4px 8px;max-width:100%}
   .cal-head h2{font-size:26px}
   .cal .dow{padding:8px 2px;font-size:10px}
   .months{grid-template-columns:repeat(6,1fr)}
