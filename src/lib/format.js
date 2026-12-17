@@ -37,3 +37,31 @@ export function safeBold(text) {
   const esc = String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   return esc.replace(/&lt;(\/?)b&gt;/g, "<$1b>");
 }
+
+// Export d'un événement vers l'agenda du téléphone (fichier .ics)
+const icsText = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsDate = (iso) => iso.slice(0, 10).replace(/-/g, "");
+const nextDay = (iso) => { const d = new Date(iso.slice(0, 10) + "T12:00:00"); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
+
+export function downloadIcs(e) {
+  const start = e.start.slice(0, 10);
+  const end = nextDay((e.end || e.start).slice(0, 10)); // la fin est exclue dans le format .ics
+  const title = e.status === "est" ? `${e.title} (date estimée)` : e.title;
+  const desc = [e.horaire && `Horaire : ${e.horaire}`, e.desc, e.url && `Infos : ${e.url}`, "Ajouté depuis Nova — pfe-nova.vercel.app"].filter(Boolean).join("\n");
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nova//FR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    `UID:${e.id}@pfe-nova.vercel.app`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+    `DTSTART;VALUE=DATE:${icsDate(start)}`,
+    `DTEND;VALUE=DATE:${icsDate(end)}`,
+    `SUMMARY:${icsText(title)}`,
+    `LOCATION:${icsText(e.place)}`,
+    `DESCRIPTION:${icsText(desc)}`,
+    e.url ? `URL:${e.url}` : null,
+    "END:VEVENT", "END:VCALENDAR",
+  ].filter(Boolean).join("\r\n");
+  const a = document.createElement("a");
+  a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(lines);
+  a.download = `nova-${e.id}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+}

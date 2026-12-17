@@ -3,8 +3,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useUI } from "../context/UIContext.jsx";
 import { ACCES, CATS, DOMAINS, FTYPES, INSCRIPTIONS, MSHORT, PUBS, ROLES, STATUS } from "../lib/constants.js";
-import { fmtWhen, isPast, safeBold, toDate } from "../lib/format.js";
-
+import { downloadIcs, fmtWhen, isPast, safeBold, toDate } from "../lib/format.js";
 /* ---------------- En-tête ---------------- */
 const NAV = [
   ["accueil", "Accueil"], ["agenda", "Agenda"], ["calendrier", "Calendrier"], ["formations", "Formations"],
@@ -119,6 +118,7 @@ export function EventCard({ e, noFav, children }) {
           {e.url && <a className="go" href={e.url} target="_blank" rel="noopener noreferrer">Site officiel ↗</a>}
           {!past && e.inscriptionUrl && <a className="go" href={e.inscriptionUrl} target="_blank" rel="noopener noreferrer">S'inscrire ↗</a>}
           <button onClick={copy}>Copier l'info</button>
+          {!past && e.status !== "year" && <button onClick={() => downloadIcs(e)}>Ajouter à mon agenda</button>}
         </div>
         {children}
       </div>
